@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal & Contract Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb', // Blue-600
+                        secondary: '#1e40af', // Blue-800
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="flex flex-col md:flex-row gap-6">
+            
+            <!-- KOLOM KIRI: FORM INPUT -->
+            <div class="w-full md:w-5/12 bg-white rounded-xl shadow-lg p-6 overflow-y-auto" style="max-height: 90vh;">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2"><i class="fas fa-file-signature text-primary mr-2"></i>Contract Builder</h2>
+                
+                <form id="contractForm" class="space-y-6">
+                    
+                    <!-- INFO SURAT -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">1. Info Surat & Tanggal</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nomor Surat</label><input type="text" id="nomorSurat" value="001/DEV/III/2026" class="w-full mt-1 p-2 border rounded text-sm focus:ring-primary focus:border-primary"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-xs font-medium text-gray-600">Hari (Pembuatan)</label><input type="text" id="hari" value="Senin" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Tanggal</label><input type="text" id="tanggal" value="29" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Bulan</label><input type="text" id="bulan" value="Maret" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Tahun</label><input type="text" id="tahun" value="2026" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            </div>
+                            <div><label class="block text-xs font-medium text-gray-600">Lokasi / Kota Penulisan</label><input type="text" id="lokasi" value="Jakarta Selatan" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- INFO KLIEN -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">2. Data Klien</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Lengkap / Perusahaan</label><input type="text" id="namaKlien" placeholder="PT. ABC Gemilang" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Jabatan Klien</label><input type="text" id="jabatanKlien" placeholder="Direktur Utama" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Alamat Klien</label><textarea id="alamatKlien" rows="2" class="w-full mt-1 p-2 border rounded text-sm"></textarea></div>
+                        </div>
+                    </div>
+
+                    <!-- INFO DEVELOPER -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">3. Data Anda (Developer)</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Anda</label><input type="text" id="namaDev" value="Afdhal Luthfi" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Alamat Anda</label><textarea id="alamatDev" rows="2" class="w-full mt-1 p-2 border rounded text-sm">Jl. Teknologi No. 123, Kota Anda</textarea></div>
+                        </div>
+                    </div>
+
+                    <!-- RATE CARD / HARGA -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">4. Penyesuaian Harga (Rate Card)</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 1 (Trivial)</label><input type="text" id="tier1" value="Rp 200.000 - Rp 350.000" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 2 (Minor)</label><input type="text" id="tier2" value="Rp 400.000 - Rp 750.000" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 3 (Major)</label><input type="text" id="tier3" value="Rp 1.000.000 - Rp 2.000.000" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 4 (Critical)</label><input type="text" id="tier4" value="Mulai Rp 2.500.000" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Pilihan Paket Retainer</label><input type="text" id="paket" value="Basic Standby (Rp 1.500.000 / bln)" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- PEMBAYARAN & HUKUM -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">5. Info Pembayaran & Hukum</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Bank</label><input type="text" id="namaBank" value="BCA" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">No. Rekening</label><input type="text" id="noRek" value="1234567890" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Atas Nama Rekening</label><input type="text" id="atasNama" value="Afdhal Luthfi" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Pengadilan Negeri (Penyelesaian Masalah)</label><input type="text" id="pengadilan" value="Jakarta Selatan" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- KOLOM KANAN: OUTPUT VISUAL -->
+            <div class="w-full md:w-7/12 flex flex-col h-[90vh]">
+                <div class="bg-gray-800 rounded-t-xl p-3 flex justify-between items-center text-white">
+                    <span class="font-mono text-sm"><i class="fas fa-eye mr-2"></i>Live Preview (Siap Paste ke MS Word)</span>
+                    <button onclick="copyToClipboard()" class="bg-primary hover:bg-secondary text-white text-sm px-4 py-1.5 rounded transition shadow flex items-center">
+                        <i class="fas fa-copy mr-2"></i> Copy Kontrak
+                    </button>
+                </div>
+                <!-- Area Preview yang menggunakan styling inline agar formatnya terbawa saat dicopy ke Word -->
+                <div id="output" class="w-full flex-grow p-8 bg-white border border-t-0 rounded-b-xl overflow-y-auto shadow-inner">
+                    <!-- Konten akan digenerate ke sini -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk mengambil nilai input
+        const getVal = (id) => document.getElementById(id).value || `[${id} belum diisi]`;
+
+        // Fungsi generate template HTML (Rich Text)
+        function generateTemplate() {
+            const template = `
+<div style="font-family: Arial, sans-serif; color: #000; line-height: 1.6; font-size: 11pt;">
+    <h2 style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 5px;">PROPOSAL & PERJANJIAN KERJASAMA PENGEMBANGAN SISTEM</h2>
+    <p style="text-align: center; margin-top: 0; margin-bottom: 20px;">
+        <strong>Nomor:</strong> ${getVal('nomorSurat')}<br>
+        <strong>Perihal: Penawaran Layanan & Kontrak Kerja Web Development</strong>
+    </p>
+
+    <hr style="border: 0; border-top: 1px solid #000; margin: 20px 0;">
+
+    <h3 style="font-size: 12pt; font-weight: bold;">BAGIAN I: PENDAHULUAN & PENAWARAN EKSKLUSIF</h3>
+    <p>Terima kasih telah mempertimbangkan saya sebagai partner teknologi Anda. Dokumen ini terdiri dari dua bagian: <strong>Profil Layanan</strong> dan <strong>Perjanjian Kerjasama Legal</strong>.</p>
+    
+    <p><strong>Filosofi Kerja: "Stability First"</strong><br>
+    Bagi saya, sistem yang baik bukan sekadar bisa berjalan, tetapi harus stabil, aman, dan mudah dikembangkan di masa depan. Sebagai kandidat partner Anda, saya menawarkan:</p>
+    
+    <ol style="margin-top: 5px; margin-bottom: 15px;">
+        <li><strong>Enterprise-Grade Security:</strong> Menerapkan validasi ketat, enkripsi <em>Hashing</em>, dan perlindungan kerentanan sistem.</li>
+        <li><strong>Transparansi Teknis:</strong> Pengerjaan selalu disertai <em>log</em> laporan dan dokumentasi (Manual Book) yang jelas.</li>
+        <li><strong>Fullstack Proficiency:</strong> Penanganan komprehensif dari UI/UX (Frontend), Logika Server (Backend), hingga Arsitektur Database.</li>
+    </ol>
+    
+    <p>Apabila Klien menyetujui penawaran dan skema dalam dokumen ini, maka Bagian II di bawah ini akan otomatis berlaku sebagai Perjanjian Kerjasama yang sah dan mengikat secara hukum.</p>
+
+    <hr style="border: 0; border-top: 1px solid #000; margin: 20px 0;">
+
+    <h3 style="font-size: 12pt; font-weight: bold;">BAGIAN II: PERJANJIAN KERJASAMA (KONTRAK KERJA)</h3>
+    <p>Pada hari ini, <strong>${getVal('hari')}</strong> tanggal <strong>${getVal('tanggal')}</strong> bulan <strong>${getVal('bulan')}</strong> tahun <strong>${getVal('tahun')}</strong>, bertempat di <strong>${getVal('lokasi')}</strong>, yang bertanda tangan di bawah ini:</p>
+
+    <p style="margin-top: 15px; margin-bottom: 5px;"><strong>1. ${getVal('namaKlien')}</strong></p>
+    <p style="margin-top: 0; margin-bottom: 15px;">
+        Alamat: ${getVal('alamatKlien').replace(/\n/g, '<br>')}<br>
+        Jabatan: ${getVal('jabatanKlien')}
+    </p>
+    <p>Dalam hal ini bertindak untuk dan atas nama diri sendiri/perusahaan, yang selanjutnya disebut sebagai <strong>PIHAK PERTAMA (KLIEN)</strong>.</p>
+
+    <p style="margin-top: 15px; margin-bottom: 5px;"><strong>2. ${getVal('namaDev')}</strong></p>
+    <p style="margin-top: 0; margin-bottom: 15px;">
+        Alamat: ${getVal('alamatDev').replace(/\n/g, '<br>')}<br>
+        Profesi: Fullstack Web Developer
+    </p>
+    <p>Dalam hal ini bertindak untuk dan atas nama diri sendiri sebagai profesional <em>freelance</em>, yang selanjutnya disebut sebagai <strong>PIHAK KEDUA (DEVELOPER)</strong>.</p>
+
+    <p>Kedua belah pihak terlebih dahulu menerangkan bahwa PIHAK PERTAMA membutuhkan jasa PIHAK KEDUA untuk pengembangan/pemeliharaan sistem. Oleh karena itu, kedua belah pihak sepakat untuk mengikatkan diri dalam Perjanjian Kerjasama dengan ketentuan dan syarat-syarat yang diatur dalam pasal-pasal berikut:</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 1<br>RUANG LINGKUP PEKERJAAN & BIAYA (RATE CARD)</h4>
+    <p>(1) PIHAK KEDUA sepakat untuk melaksanakan pekerjaan sesuai dengan paket/tier yang dipilih oleh PIHAK PERTAMA sebagai berikut:</p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li><strong>Tier 1 (Trivial):</strong> Perbaikan UI/teks/CSS ringan (${getVal('tier1')} / tiket)</li>
+        <li><strong>Tier 2 (Minor):</strong> Perbaikan logika sederhana, validasi (${getVal('tier2')} / tiket)</li>
+        <li><strong>Tier 3 (Major):</strong> Perbaikan alur bisnis, optimasi database (${getVal('tier3')} / tiket)</li>
+        <li><strong>Tier 4 (Critical):</strong> Sistem <em>down</em>, kebocoran data (${getVal('tier4')})</li>
+        <li><strong>Paket Retainer Bulanan:</strong> ${getVal('paket')}</li>
+    </ul>
+    <p>(2) Pekerjaan di luar ruang lingkup yang disepakati (penambahan fitur baru/<em>enhancement</em>) akan dituangkan dalam <em>Addendum</em> (Perjanjian Tambahan) dan dikenakan biaya terpisah.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 2<br>HAK DAN KEWAJIBAN</h4>
+    <p>(1) <strong>Kewajiban PIHAK KEDUA:</strong></p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li>Menyelesaikan pekerjaan tepat waktu sesuai estimasi yang disepakati.</li>
+        <li>Memberikan laporan progres pekerjaan secara berkala (Log Pelacakan Proyek).</li>
+        <li>Menjamin kualitas kode dan performa sistem yang dikerjakan.</li>
+    </ul>
+    <p>(2) <strong>Kewajiban PIHAK PERTAMA:</strong></p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li>Menyediakan data, akses server, dan informasi yang dibutuhkan PIHAK KEDUA.</li>
+        <li>Melakukan pembayaran sesuai dengan nominal dan jadwal yang disepakati dalam Pasal 5.</li>
+    </ul>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 3<br>KERAHASIAAN INFORMASI (NON-DISCLOSURE AGREEMENT)</h4>
+    <p>(1) PIHAK KEDUA menjamin kerahasiaan seluruh data perusahaan, <em>source code</em>, basis data (database), dan strategi bisnis milik PIHAK PERTAMA.<br>
+    (2) PIHAK KEDUA dilarang keras menyebarluaskan, memperjualbelikan, atau menggunakan data milik PIHAK PERTAMA untuk kepentingan pribadi maupun pihak ketiga tanpa izin tertulis.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 4<br>HAK KEKAYAAN INTELEKTUAL</h4>
+    <p>Seluruh hasil pekerjaan (Source Code, Struktur Database, Desain, dan Dokumentasi) yang telah dibayar lunas sepenuhnya oleh PIHAK PERTAMA, menjadi Hak Milik Eksklusif PIHAK PERTAMA.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 5<br>SISTEM PEMBAYARAN</h4>
+    <p>(1) Pembayaran untuk pembuatan sistem baru (<em>Project-based</em>) dilakukan dalam 2 (dua) termin:</p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li><strong>Termin I (Uang Muka/DP):</strong> 30% dibayarkan sebelum pekerjaan dimulai.</li>
+        <li><strong>Termin II (Pelunasan):</strong> 70% dibayarkan setelah pekerjaan selesai 100% dan serah terima dilakukan.</li>
+    </ul>
+    <p>(2) Pembayaran untuk layanan Pemeliharaan (<em>Maintenance/Retainer</em>) dan Tiket Perbaikan (<em>Bug Fixing</em>):</p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li><strong>Paket Bulanan (Retainer):</strong> Dibayarkan di awal bulan (di muka) untuk masa aktif 30 hari berjalan.</li>
+        <li><strong>Tiket Insidental (Perbaikan per bug):</strong> Dibayarkan setelah perbaikan tiket dinyatakan selesai (100%) berdasarkan <em>invoice</em> yang ditagihkan.</li>
+    </ul>
+    <p>(3) Pembayaran ditransfer ke rekening PIHAK KEDUA:</p>
+    <ul style="margin-top: 5px; margin-bottom: 10px;">
+        <li>Bank: ${getVal('namaBank')}</li>
+        <li>No. Rekening: ${getVal('noRek')}</li>
+        <li>Atas Nama: ${getVal('atasNama')}</li>
+    </ul>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 6<br>GARANSI (WARRANTY)</h4>
+    <p>(1) PIHAK KEDUA memberikan masa garansi atas pekerjaan (bug fixing/sistem error pada kode yang baru dibuat) selama <strong>30 (Tiga Puluh) Hari Kalender</strong> sejak tanggal serah terima.<br>
+    (2) Selama masa garansi, perbaikan tidak dikenakan biaya tambahan.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 7<br>KEADAAN MEMAKSA (FORCE MAJEURE)</h4>
+    <p>(1) Kedua belah pihak dibebaskan dari kewajiban melaksanakan perjanjian ini apabila terjadi <em>Force Majeure</em> (bencana alam, huru-hara, kebijakan pemerintah, atau matinya jaringan internet nasional).<br>
+    (2) Pihak yang mengalami <em>Force Majeure</em> wajib memberitahukan kepada pihak lainnya selambat-lambatnya 7x24 jam.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 8<br>PENYELESAIAN PERSELISIHAN</h4>
+    <p>(1) Apabila terjadi perselisihan akibat pelaksanaan perjanjian ini, akan diselesaikan secara musyawarah untuk mufakat.<br>
+    (2) Apabila musyawarah tidak mencapai mufakat, maka kedua belah pihak sepakat untuk menyelesaikannya secara hukum dan memilih kedudukan hukum yang sah di Pengadilan Negeri ${getVal('pengadilan')}.</p>
+
+    <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 9<br>PENUTUP</h4>
+    <p>(1) Surat Perjanjian ini dinyatakan sah dan mengikat kedua belah pihak sejak ditandatangani.<br>
+    (2) Surat Perjanjian ini dibuat dalam 2 (dua) rangkap, masing-masing bermaterai cukup (Rp 10.000) dan mempunyai kekuatan hukum yang sama.</p>
+
+    <div style="margin-top: 40px; margin-bottom: 30px;">
+        <p><strong>Ditandatangani di: ${getVal('lokasi')}</strong><br>
+        <strong>Tanggal: ${getVal('tanggal')} ${getVal('bulan')} ${getVal('tahun')}</strong></p>
+    </div>
+
+    <table style="width: 100%; text-align: center; border-collapse: collapse; margin-top: 20px;">
+        <tr>
+            <td style="width: 50%; padding: 10px;"><strong>PIHAK PERTAMA (KLIEN)</strong></td>
+            <td style="width: 50%; padding: 10px;"><strong>PIHAK KEDUA (DEVELOPER)</strong></td>
+        </tr>
+        <tr>
+            <td style="height: 120px; vertical-align: bottom; padding: 10px;">
+                <em>(Materai Rp 10.000 & Tanda Tangan)</em><br><br><br><br>
+                <strong>${getVal('namaKlien')}</strong><br>
+                ${getVal('jabatanKlien')}
+            </td>
+            <td style="height: 120px; vertical-align: bottom; padding: 10px;">
+                <em>(Materai Rp 10.000 & Tanda Tangan)</em><br><br><br><br>
+                <strong>${getVal('namaDev')}</strong><br>
+                Fullstack Developer
+            </td>
+        </tr>
+    </table>
+</div>
+`;
+            document.getElementById('output').innerHTML = template;
+        }
+
+        // Listener untuk update otomatis setiap ada ketikan
+        const inputs = document.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', generateTemplate);
+        });
+
+        // Copy Rich Text ke Clipboard (agar format tidak hilang di MS Word)
+        function copyToClipboard() {
+            const outputDiv = document.getElementById('output');
+            
+            // Membuat range seleksi untuk elemen HTML
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(outputDiv);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            try {
+                // Eksekusi copy teks dan HTML formatting
+                document.execCommand('copy');
+                
+                // Visual feedback
+                const btn = document.querySelector('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i> Tersalin!';
+                btn.classList.replace('bg-primary', 'bg-green-600');
+                btn.classList.replace('hover:bg-secondary', 'hover:bg-green-700');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.replace('bg-green-600', 'bg-primary');
+                    btn.classList.replace('hover:bg-green-700', 'hover:bg-secondary');
+                }, 2000);
+            } catch (err) {
+                alert('Gagal menyalin. Silakan seleksi teks secara manual.');
+            }
+            
+            // Hapus seleksi setelah copy
+            selection.removeAllRanges();
+        }
+
+        // Generate pertama kali saat load
+        window.onload = generateTemplate;
+    </script>
+</body>
+</html>

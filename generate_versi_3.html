@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal & Contract Generator Pro (With E-Sign)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Library untuk Generate PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb', // Blue-600
+                        secondary: '#1e40af', // Blue-800
+                        success: '#16a34a', // Green-600
+                        accent: '#4338ca', // Indigo-700
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen overflow-hidden">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 h-full">
+        <div class="flex flex-col md:flex-row gap-6 h-full transition-all duration-300">
+            
+            <!-- KOLOM KIRI: FORM INPUT -->
+            <div id="settingsPanel" class="w-full md:w-5/12 bg-white rounded-xl shadow-lg p-6 overflow-y-auto h-[90vh] transition-all duration-300">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2"><i class="fas fa-cogs text-primary mr-2"></i>Master Settings</h2>
+                
+                <form id="contractForm" class="space-y-6">
+                    
+                    <!-- INFO SURAT -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">1. Info Surat & Tanggal</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nomor Surat</label><input type="text" id="nomorSurat" value="001/DEV/III/2026" class="w-full mt-1 p-2 border rounded text-sm focus:ring-primary focus:border-primary"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-xs font-medium text-gray-600">Hari</label><input type="text" id="hari" value="Senin" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Tanggal</label><input type="text" id="tanggal" value="29" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Bulan</label><input type="text" id="bulan" value="Maret" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                                <div><label class="block text-xs font-medium text-gray-600">Tahun</label><input type="text" id="tahun" value="2026" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            </div>
+                            <div><label class="block text-xs font-medium text-gray-600">Lokasi / Kota Penulisan</label><input type="text" id="lokasi" value="Jakarta Selatan" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div class="bg-yellow-50 p-2 border border-yellow-200 rounded">
+                                <label class="block text-xs font-medium text-gray-800"><i class="fas fa-clock mr-1 text-yellow-600"></i>Masa Berlaku Kontrak</label>
+                                <input type="text" id="jangkaWaktu" value="6 (Enam) Bulan" class="w-full mt-1 p-2 border border-yellow-300 rounded text-sm bg-white" placeholder="Contoh: 3 Bulan, 1 Tahun, dll">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INFO KLIEN -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">2. Data Klien</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Lengkap / Perusahaan</label><input type="text" id="namaKlien" placeholder="PT. ABC Gemilang" value="PT. ABC Gemilang" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Jabatan Klien</label><input type="text" id="jabatanKlien" placeholder="Direktur Utama" value="Direktur Utama" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Alamat Klien</label><textarea id="alamatKlien" rows="2" class="w-full mt-1 p-2 border rounded text-sm">Gedung ABC, Lt. 5, Jakarta</textarea></div>
+                        </div>
+                    </div>
+
+                    <!-- INFO DEVELOPER -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">3. Data Anda (Developer)</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Anda</label><input type="text" id="namaDev" value="Afdhal Luthfi" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Alamat Anda</label><textarea id="alamatDev" rows="2" class="w-full mt-1 p-2 border rounded text-sm">Jl. Teknologi No. 123, Kota Anda</textarea></div>
+                        </div>
+                    </div>
+
+                    <!-- RATE CARD / HARGA -->
+                    <div class="border-l-4 border-primary pl-3">
+                        <h3 class="font-semibold text-primary mb-3">4. Dynamic Rate Card</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 1 (Trivial)</label><input type="text" id="tier1" value="Rp 200.000 - Rp 350.000" class="w-full mt-1 p-2 border rounded text-sm bg-blue-50"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 2 (Minor)</label><input type="text" id="tier2" value="Rp 400.000 - Rp 750.000" class="w-full mt-1 p-2 border rounded text-sm bg-blue-50"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 3 (Major)</label><input type="text" id="tier3" value="Rp 1.000.000 - Rp 2.000.000" class="w-full mt-1 p-2 border rounded text-sm bg-blue-50"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Biaya Tier 4 (Critical)</label><input type="text" id="tier4" value="Mulai Rp 2.500.000++ (Urgent)" class="w-full mt-1 p-2 border rounded text-sm bg-blue-50"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Pilihan Paket Retainer</label><input type="text" id="paket" value="Basic Standby (Rp 1.500.000 / bln)" class="w-full mt-1 p-2 border rounded text-sm bg-blue-50"></div>
+                        </div>
+                    </div>
+
+                    <!-- PEMBAYARAN & HUKUM -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 bg-gray-100 p-2 rounded mb-3">5. Info Pembayaran & Hukum</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-medium text-gray-600">Nama Bank</label><input type="text" id="namaBank" value="BCA" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">No. Rekening</label><input type="text" id="noRek" value="1234567890" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Atas Nama Rekening</label><input type="text" id="atasNama" value="Afdhal Luthfi" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                            <div><label class="block text-xs font-medium text-gray-600">Pengadilan Negeri</label><input type="text" id="pengadilan" value="Jakarta Selatan" class="w-full mt-1 p-2 border rounded text-sm"></div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- KOLOM KANAN: OUTPUT VISUAL & DATA -->
+            <div id="previewPanel" class="w-full md:w-7/12 flex flex-col h-[90vh] overflow-y-auto space-y-6 pr-2 transition-all duration-300">
+                
+                <!-- OUTPUT 1: KONTRAK WORD/PDF INTERAKTIF -->
+                <div class="flex flex-col shadow-lg rounded-xl">
+                    <div class="bg-gray-800 rounded-t-xl p-3 flex justify-between items-center text-white sticky top-0 z-10 flex-wrap gap-2">
+                        <span class="font-mono text-sm flex items-center">
+                            <i class="fas fa-file-contract text-blue-300 mr-2"></i>Live Contract
+                            <!-- INDIKATOR STATUS TTD -->
+                            <span id="signatureStatusText" class="ml-3 text-xs font-bold text-yellow-400 border border-yellow-400 px-2 py-0.5 rounded bg-gray-900 flex items-center transition-all">
+                                <i class="fas fa-clock mr-1"></i> Menunggu TTD
+                            </span>
+                        </span>
+                        
+                        <div class="flex space-x-2">
+                            <!-- TOMBOL SHARE / MODE KLIEN -->
+                            <button id="btnShareMode" onclick="toggleShareMode()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded transition shadow flex items-center font-bold">
+                                <i class="fas fa-share-alt mr-1"></i> Share (Mode Klien)
+                            </button>
+                            
+                            <button id="btnCopyKontrak" onclick="copyKontrak()" class="bg-gray-600 hover:bg-gray-700 text-white text-xs px-3 py-1.5 rounded transition shadow flex items-center">
+                                <i class="fas fa-copy mr-1"></i> Copy
+                            </button>
+                            
+                            <!-- TOMBOL DOWNLOAD PDF (DISEMBUNYIKAN SEBELUM KEDUA TTD DIISI) -->
+                            <button id="btnDownloadPDF" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded transition shadow items-center font-bold hidden">
+                                <i class="fas fa-file-pdf mr-1"></i> Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Area yang akan di-print ke PDF -->
+                    <div class="bg-gray-200 p-4 rounded-b-xl overflow-x-auto">
+                        <!-- Ukuran A4 -->
+                        <div id="documentToPrint" class="bg-white shadow-sm mx-auto" style="width: 210mm; min-height: 297mm; padding: 20mm;">
+                            <div id="outputKontrak">
+                                <!-- Konten Kontrak Digenerate ke sini -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OUTPUT 2: DATA TRACKER CSV/EXCEL -->
+                <div id="output2Container" class="flex flex-col shadow-lg rounded-xl mb-6 transition-all">
+                    <div class="bg-green-700 rounded-t-xl p-3 flex justify-between items-center text-white sticky top-0 z-10">
+                        <span class="font-mono text-sm"><i class="fas fa-file-excel text-green-300 mr-2"></i>Data Tracker (Paste ke Excel)</span>
+                        <button id="btnCopyCSV" onclick="copyCSV()" class="bg-success hover:bg-green-800 text-white text-sm px-4 py-1.5 rounded transition shadow flex items-center border border-green-500">
+                            <i class="fas fa-copy mr-2"></i> Copy Excel
+                        </button>
+                    </div>
+                    <textarea id="outputCSV" class="w-full p-4 bg-gray-50 border border-t-0 rounded-b-xl shadow-inner font-mono text-xs whitespace-pre text-gray-700 h-64 focus:outline-none resize-y" readonly></textarea>
+                </div>
+
+                <!-- OUTPUT 3: WELCOME PACKET -->
+                <div id="output3Container" class="flex flex-col shadow-lg rounded-xl mt-1 mb-8 transition-all">
+                    <div class="bg-indigo-700 rounded-t-xl p-3 flex justify-between items-center text-white sticky top-0 z-10">
+                        <span class="font-mono text-sm"><i class="fas fa-handshake text-indigo-300 mr-2"></i>Welcome Packet (Panduan Klien)</span>
+                        <button id="btnCopyWelcome" onclick="copyWelcome()" class="bg-indigo-600 hover:bg-indigo-800 text-white text-sm px-4 py-1.5 rounded transition shadow flex items-center border border-indigo-500">
+                            <i class="fas fa-copy mr-2"></i> Copy Panduan
+                        </button>
+                    </div>
+                    <div id="outputWelcome" class="w-full p-8 bg-white border border-t-0 rounded-b-xl shadow-inner min-h-[500px]">
+                        <!-- Konten Welcome Packet Digenerate ke sini -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL TANDA TANGAN (Tailwind) -->
+    <div id="signatureModal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 items-center justify-center backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-11/12 max-w-2xl transform transition-all">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-xl">
+                <h5 class="text-lg font-bold text-gray-800" id="signatureModalLabel"><i class="fas fa-pen-nib text-primary mr-2"></i>Tanda Tangan Digital</h5>
+                <button type="button" id="closeModalBtn" class="text-gray-400 hover:text-red-500 focus:outline-none">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <label for="signatureName" class="block text-sm font-medium text-gray-700 mb-1">Nama Penandatangan</label>
+                    <input type="text" id="signatureName" class="w-full border border-gray-300 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary" readonly>
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Area Tanda Tangan</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 relative overflow-hidden">
+                        <!-- Canvas untuk menggambar -->
+                        <canvas id="modalSignatureCanvas" class="w-full h-48 cursor-crosshair touch-none"></canvas>
+                    </div>
+                    <div class="flex justify-between items-center mt-3">
+                        <small class="text-gray-500"><i class="fas fa-info-circle mr-1"></i>Gunakan mouse atau sentuh layar untuk menggambar</small>
+                        <button type="button" id="modalClearSignature" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-1.5 rounded-lg text-sm font-medium transition">
+                            <i class="fas fa-eraser mr-1"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50 rounded-b-xl">
+                <button type="button" id="cancelSignatureBtn" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition">Batal</button>
+                <button id="saveSignature" type="button" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary shadow font-medium transition flex items-center">
+                    <i class="fas fa-check mr-2"></i> Simpan Tanda Tangan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const getVal = (id) => document.getElementById(id).value || `[${id}]`;
+
+        // Variable global untuk menyimpan tanda tangan
+        window.savedSignatures = {
+            '1': '', // ID 1 untuk Klien
+            '2': ''  // ID 2 untuk Developer
+        };
+
+        let isShareMode = false;
+
+        // FUNGSI CEK STATUS TANDA TANGAN (KONDISI DUAL SIGN)
+        window.checkSignaturesStatus = function() {
+            const btnDownload = document.getElementById('btnDownloadPDF');
+            const statusText = document.getElementById('signatureStatusText');
+            
+            // Logika Inti: Jika KEDUA belah pihak sudah tanda tangan
+            if (window.savedSignatures['1'] !== '' && window.savedSignatures['2'] !== '') {
+                // Munculkan tombol Download PDF
+                btnDownload.classList.remove('hidden');
+                btnDownload.classList.add('flex');
+                
+                // Ubah Indikator Status menjadi Hijau
+                statusText.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Siap Unduh';
+                statusText.className = 'ml-3 text-xs font-bold text-green-400 border border-green-400 px-2 py-0.5 rounded bg-gray-900 flex items-center transition-all';
+            } else {
+                // Sembunyikan tombol Download PDF
+                btnDownload.classList.add('hidden');
+                btnDownload.classList.remove('flex');
+                
+                // Ubah Indikator Status menjadi Kuning
+                statusText.innerHTML = '<i class="fas fa-clock mr-1"></i> Menunggu TTD';
+                statusText.className = 'ml-3 text-xs font-bold text-yellow-400 border border-yellow-400 px-2 py-0.5 rounded bg-gray-900 flex items-center transition-all';
+            }
+        };
+
+        // FUNGSI MODE BAGIKAN (SIMULASI CLIENT SIGNING ROOM)
+        function toggleShareMode() {
+            isShareMode = !isShareMode;
+            const settings = document.getElementById('settingsPanel');
+            const preview = document.getElementById('previewPanel');
+            const out2 = document.getElementById('output2Container');
+            const out3 = document.getElementById('output3Container');
+            const btnShare = document.getElementById('btnShareMode');
+            const btnCopy = document.getElementById('btnCopyKontrak');
+
+            if (isShareMode) {
+                // Masuk ke Mode Klien
+                settings.classList.add('hidden');
+                preview.classList.remove('md:w-7/12');
+                preview.classList.add('w-full', 'max-w-4xl', 'mx-auto');
+                out2.classList.add('hidden');
+                out3.classList.add('hidden');
+                btnCopy.classList.add('hidden'); // Sembunyikan copy text di mode share
+
+                btnShare.innerHTML = '<i class="fas fa-arrow-left mr-1"></i> Keluar Mode Klien';
+                btnShare.classList.replace('bg-purple-600', 'bg-gray-600');
+                btnShare.classList.replace('hover:bg-purple-700', 'hover:bg-gray-700');
+                
+                // Alert Edukasi Singkat
+                alert("🔒 Simulasi Ruang Tanda Tangan Klien Aktif!\n\nDi dunia nyata, layar inilah yang akan dilihat klien saat Anda membagikan link. Mereka tidak bisa mengedit harga. Tombol Download PDF hanya akan terbuka setelah Anda dan Klien selesai menandatangani.");
+            } else {
+                // Keluar dari Mode Klien
+                settings.classList.remove('hidden');
+                preview.classList.add('md:w-7/12');
+                preview.classList.remove('w-full', 'max-w-4xl', 'mx-auto');
+                out2.classList.remove('hidden');
+                out3.classList.remove('hidden');
+                btnCopy.classList.remove('hidden');
+
+                btnShare.innerHTML = '<i class="fas fa-share-alt mr-1"></i> Share (Mode Klien)';
+                btnShare.classList.replace('bg-gray-600', 'bg-purple-600');
+                btnShare.classList.replace('hover:bg-gray-700', 'hover:bg-purple-700');
+            }
+        }
+
+        // Update seluruh template
+        function updateTemplates() {
+            // Render TTD Klien (ID 1)
+            const signImg1 = window.savedSignatures['1'] 
+                ? `<img id="signaturePreview-1" src="${window.savedSignatures['1']}" style="max-height: 80px; margin: 0 auto; display: block;" />` 
+                : `<img id="signaturePreview-1" src="" style="display: none; max-height: 80px; margin: 0 auto;" />`;
+            const signText1 = window.savedSignatures['1'] ? `display: none;` : `display: block;`;
+
+            // Render TTD Developer (ID 2)
+            const signImg2 = window.savedSignatures['2'] 
+                ? `<img id="signaturePreview-2" src="${window.savedSignatures['2']}" style="max-height: 80px; margin: 0 auto; display: block;" />` 
+                : `<img id="signaturePreview-2" src="" style="display: none; max-height: 80px; margin: 0 auto;" />`;
+            const signText2 = window.savedSignatures['2'] ? `display: none;` : `display: block;`;
+
+            const templateKontrak = `
+            <div style="font-family: Arial, sans-serif; color: #000; line-height: 1.6; font-size: 11pt;">
+                <h2 style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 5px;">PROPOSAL & PERJANJIAN KERJASAMA PENGEMBANGAN SISTEM</h2>
+                <p style="text-align: center; margin-top: 0; margin-bottom: 20px;">
+                    <strong>Nomor:</strong> ${getVal('nomorSurat')}<br>
+                    <strong>Perihal: Penawaran Layanan & Kontrak Kerja Web Development</strong>
+                </p>
+
+                <hr style="border: 0; border-top: 1px solid #000; margin: 20px 0;">
+
+                <h3 style="font-size: 12pt; font-weight: bold;">BAGIAN I: PENDAHULUAN & PENAWARAN EKSKLUSIF</h3>
+                <p>Terima kasih telah mempertimbangkan saya sebagai partner teknologi Anda. Dokumen ini terdiri dari dua bagian: <strong>Profil Layanan</strong> dan <strong>Perjanjian Kerjasama Legal</strong>.</p>
+                
+                <p><strong>Filosofi Kerja: "Stability First"</strong><br>
+                Bagi saya, sistem yang baik bukan sekadar bisa berjalan, tetapi harus stabil, aman, dan mudah dikembangkan di masa depan. Sebagai kandidat partner Anda, saya menawarkan:</p>
+                
+                <ol style="margin-top: 5px; margin-bottom: 15px;">
+                    <li><strong>Enterprise-Grade Security:</strong> Menerapkan validasi ketat, enkripsi <em>Hashing</em>, dan perlindungan kerentanan sistem.</li>
+                    <li><strong>Transparansi Teknis:</strong> Pengerjaan selalu disertai <em>log</em> laporan dan dokumentasi (Manual Book) yang jelas.</li>
+                    <li><strong>Fullstack Proficiency:</strong> Penanganan komprehensif dari UI/UX (Frontend), Logika Server (Backend), hingga Arsitektur Database.</li>
+                </ol>
+                
+                <p>Apabila Klien menyetujui penawaran dan skema dalam dokumen ini, maka Bagian II di bawah ini akan otomatis berlaku sebagai Perjanjian Kerjasama yang sah dan mengikat secara hukum.</p>
+
+                <hr style="border: 0; border-top: 1px solid #000; margin: 20px 0;">
+
+                <h3 style="font-size: 12pt; font-weight: bold;">BAGIAN II: PERJANJIAN KERJASAMA (KONTRAK KERJA)</h3>
+                <p>Pada hari ini, <strong>${getVal('hari')}</strong> tanggal <strong>${getVal('tanggal')}</strong> bulan <strong>${getVal('bulan')}</strong> tahun <strong>${getVal('tahun')}</strong>, bertempat di <strong>${getVal('lokasi')}</strong>, yang bertanda tangan di bawah ini:</p>
+
+                <p style="margin-top: 15px; margin-bottom: 5px;"><strong>1. ${getVal('namaKlien')}</strong></p>
+                <p style="margin-top: 0; margin-bottom: 15px;">
+                    Alamat: ${getVal('alamatKlien').replace(/\n/g, '<br>')}<br>
+                    Jabatan: ${getVal('jabatanKlien')}
+                </p>
+                <p>Dalam hal ini bertindak untuk dan atas nama diri sendiri/perusahaan, yang selanjutnya disebut sebagai <strong>PIHAK PERTAMA (KLIEN)</strong>.</p>
+
+                <p style="margin-top: 15px; margin-bottom: 5px;"><strong>2. ${getVal('namaDev')}</strong></p>
+                <p style="margin-top: 0; margin-bottom: 15px;">
+                    Alamat: ${getVal('alamatDev').replace(/\n/g, '<br>')}<br>
+                    Profesi: Fullstack Web Developer
+                </p>
+                <p>Dalam hal ini bertindak untuk dan atas nama diri sendiri sebagai profesional <em>freelance</em>, yang selanjutnya disebut sebagai <strong>PIHAK KEDUA (DEVELOPER)</strong>.</p>
+
+                <p>Kedua belah pihak terlebih dahulu menerangkan bahwa PIHAK PERTAMA membutuhkan jasa PIHAK KEDUA untuk pengembangan/pemeliharaan sistem. Oleh karena itu, kedua belah pihak sepakat untuk mengikatkan diri dalam Perjanjian Kerjasama dengan ketentuan dan syarat-syarat yang diatur dalam pasal-pasal berikut:</p>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 1<br>RUANG LINGKUP PEKERJAAN & BIAYA (RATE CARD)</h4>
+                <p>(1) PIHAK KEDUA sepakat untuk melaksanakan pekerjaan sesuai dengan paket/tier yang dipilih oleh PIHAK PERTAMA sebagai berikut:</p>
+                <ul style="margin-top: 5px; margin-bottom: 10px;">
+                    <li><strong>Tier 1 (Trivial):</strong> Perbaikan UI/teks/CSS ringan (${getVal('tier1')} / tiket)</li>
+                    <li><strong>Tier 2 (Minor):</strong> Perbaikan logika sederhana, validasi (${getVal('tier2')} / tiket)</li>
+                    <li><strong>Tier 3 (Major):</strong> Perbaikan alur bisnis, optimasi database (${getVal('tier3')} / tiket)</li>
+                    <li><strong>Tier 4 (Critical):</strong> Sistem <em>down</em>, kebocoran data (${getVal('tier4')})</li>
+                    <li><strong>Paket Retainer Bulanan:</strong> ${getVal('paket')}</li>
+                </ul>
+                <p>(2) Pekerjaan di luar ruang lingkup yang disepakati (penambahan fitur baru/<em>enhancement</em>) akan dituangkan dalam <em>Addendum</em> (Perjanjian Tambahan) dan dikenakan biaya terpisah.</p>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 2<br>HAK DAN KEWAJIBAN</h4>
+                <p>(1) <strong>Kewajiban PIHAK KEDUA:</strong></p>
+                <ul style="margin-top: 5px; margin-bottom: 10px;">
+                    <li>Menyelesaikan pekerjaan tepat waktu sesuai estimasi yang disepakati.</li>
+                    <li>Memberikan laporan progres pekerjaan secara berkala.</li>
+                    <li>Menjamin kualitas kode dan performa sistem yang dikerjakan.</li>
+                </ul>
+                <p>(2) <strong>Kewajiban PIHAK PERTAMA:</strong></p>
+                <ul style="margin-top: 5px; margin-bottom: 10px;">
+                    <li>Menyediakan data, akses server, dan informasi yang dibutuhkan PIHAK KEDUA.</li>
+                    <li>Melakukan pembayaran sesuai dengan nominal dan jadwal yang disepakati.</li>
+                </ul>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 3<br>KERAHASIAAN INFORMASI (NON-DISCLOSURE AGREEMENT)</h4>
+                <p>(1) PIHAK KEDUA menjamin kerahasiaan seluruh data perusahaan, <em>source code</em>, basis data (database), dan strategi bisnis milik PIHAK PERTAMA.<br>
+                (2) PIHAK KEDUA dilarang keras menyebarluaskan, memperjualbelikan, atau menggunakan data milik PIHAK PERTAMA untuk kepentingan pribadi maupun pihak ketiga tanpa izin tertulis.</p>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 4<br>HAK KEKAYAAN INTELEKTUAL</h4>
+                <p>Seluruh hasil pekerjaan yang telah dibayar lunas sepenuhnya oleh PIHAK PERTAMA, menjadi Hak Milik Eksklusif PIHAK PERTAMA.</p>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 5<br>SISTEM PEMBAYARAN</h4>
+                <p>(1) Pembayaran ditransfer ke rekening PIHAK KEDUA:</p>
+                <ul style="margin-top: 5px; margin-bottom: 10px;">
+                    <li>Bank: ${getVal('namaBank')}</li>
+                    <li>No. Rekening: ${getVal('noRek')}</li>
+                    <li>Atas Nama: ${getVal('atasNama')}</li>
+                </ul>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 6<br>GARANSI & JANGKA WAKTU</h4>
+                <p>(1) PIHAK KEDUA memberikan masa garansi atas pekerjaan selama <strong>30 Hari Kalender</strong> sejak tanggal serah terima.<br>
+                (2) Perjanjian ini berlaku selama <strong>${getVal('jangkaWaktu')}</strong> terhitung sejak tanggal ditandatanganinya Surat Perjanjian ini.<br>
+                (3) Apabila salah satu pihak ingin mengakhiri kerjasama sebelum masa berlaku habis, pihak tersebut wajib memberikan pemberitahuan tertulis minimal 14 hari sebelumnya.</p>
+
+                <h4 style="font-size: 11pt; font-weight: bold; text-align: center; margin-top: 25px;">Pasal 7<br>PENYELESAIAN PERSELISIHAN</h4>
+                <p>(1) Perselisihan diselesaikan secara musyawarah untuk mufakat.<br>
+                (2) Apabila tidak mencapai mufakat, diselesaikan secara hukum di Pengadilan Negeri ${getVal('pengadilan')}.</p>
+
+                <div style="margin-top: 40px; margin-bottom: 20px;">
+                    <p><strong>Ditandatangani di: ${getVal('lokasi')}</strong><br>
+                    <strong>Tanggal: ${getVal('tanggal')} ${getVal('bulan')} ${getVal('tahun')}</strong></p>
+                </div>
+
+                <!-- AREA TANDA TANGAN INTERAKTIF -->
+                <table style="width: 100%; text-align: center; border-collapse: collapse; margin-top: 10px;">
+                    <tr>
+                        <td style="width: 50%; padding: 10px;"><strong>PIHAK PERTAMA (KLIEN)</strong></td>
+                        <td style="width: 50%; padding: 10px;"><strong>PIHAK KEDUA (DEVELOPER)</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="height: 140px; vertical-align: bottom; padding: 10px;">
+                            <div data-signature-id="1" data-name="${getVal('namaKlien')}" title="Klik untuk tanda tangan" style="height: 100px; border: 2px dashed #cbd5e0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background-color: #f8fafc;" onmouseover="this.style.backgroundColor='#e2e8f0'" onmouseout="this.style.backgroundColor='#f8fafc'">
+                                ${signImg1}
+                                <span id="signaturePlaceholder-1" style="color: #718096; font-size: 0.875rem; font-style: italic; ${signText1}"><i class="fas fa-pen mr-1"></i> Klik untuk Tanda Tangan Klien</span>
+                                <input type="hidden" id="base64ttd-1" value="${window.savedSignatures['1']}">
+                            </div>
+                            <strong>${getVal('namaKlien')}</strong><br>
+                            ${getVal('jabatanKlien')}
+                        </td>
+                        <td style="height: 140px; vertical-align: bottom; padding: 10px;">
+                            <div data-signature-id="2" data-name="${getVal('namaDev')}" title="Klik untuk tanda tangan" style="height: 100px; border: 2px dashed #cbd5e0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background-color: #f8fafc;" onmouseover="this.style.backgroundColor='#e2e8f0'" onmouseout="this.style.backgroundColor='#f8fafc'">
+                                ${signImg2}
+                                <span id="signaturePlaceholder-2" style="color: #718096; font-size: 0.875rem; font-style: italic; ${signText2}"><i class="fas fa-pen mr-1"></i> Klik untuk Tanda Tangan Developer</span>
+                                <input type="hidden" id="base64ttd-2" value="${window.savedSignatures['2']}">
+                            </div>
+                            <strong>${getVal('namaDev')}</strong><br>
+                            Fullstack Developer
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            `;
+            document.getElementById('outputKontrak').innerHTML = templateKontrak;
+
+
+            // ==========================================
+            // 2. Generate Welcome Packet (Panduan Klien)
+            // ==========================================
+            const templateWelcome = `
+            <div style="font-family: Arial, sans-serif; color: #2d3748; line-height: 1.6; font-size: 11pt;">
+                <h2 style="color: #4338ca; font-size: 18pt; font-weight: bold; margin-bottom: 5px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">📄 Collaboration Guide & Client Welcome Packet</h2>
+                <p style="font-size: 12pt; font-weight: bold; color: #4a5568; margin-top: 0; margin-bottom: 25px;">Fullstack Development Services</p>
+                <h3 style="color: #2b6cb0; font-size: 13pt; font-weight: bold; margin-top: 20px;">1. Pendahuluan</h3>
+                <p>Terima kasih telah mempercayakan pengelolaan sistem Anda kepada saya. Dokumen ini disusun untuk memastikan kerja sama kita berjalan transparan, efisien, dan profesional.</p>
+                
+                <h3 style="color: #2b6cb0; font-size: 13pt; font-weight: bold; margin-top: 25px;">2. Skema Fee & Tingkat Kesulitan (Rate Card)</h3>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 20px; font-size: 10.5pt;">
+                    <thead>
+                        <tr style="background-color: #edf2f7; text-align: left;">
+                            <th style="padding: 10px; border: 1px solid #cbd5e0; width: 25%;">Kategori</th>
+                            <th style="padding: 10px; border: 1px solid #cbd5e0; width: 45%;">Kriteria</th>
+                            <th style="padding: 10px; border: 1px solid #cbd5e0; width: 30%;">Estimasi Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;"><strong>Tier 1: Trivial</strong></td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">Teks, logo, konten statis, CSS ringan.</td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">${getVal('tier1')}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;"><strong>Tier 2: Minor</strong></td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">Logika sederhana, error null, validasi input.</td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">${getVal('tier2')}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;"><strong>Tier 3: Major</strong></td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">Alur bisnis, optimasi database, integrasi API.</td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">${getVal('tier3')}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;"><strong>Tier 4: Critical</strong></td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">Sistem mati (down), kebocoran data.</td>
+                            <td style="padding: 10px; border: 1px solid #cbd5e0;">${getVal('tier4')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            `;
+            document.getElementById('outputWelcome').innerHTML = templateWelcome;
+
+            // ==========================================
+            // 3. Generate CSV
+            // ==========================================
+            const templateCSV = `Kategori Bug\tDeskripsi & Kriteria\tEstimasi Biaya (Per Tiket)
+Tier 1: Trivial\tPerbaikan teks, ganti logo, update konten statis, perubahan CSS ringan.\t${getVal('tier1')}
+Tier 2: Minor\tPerbaikan logika sederhana, pencegahan error null, validasi input.\t${getVal('tier2')}
+Tier 3: Major\tPerbaikan alur bisnis (flow), optimasi query database yang lambat.\t${getVal('tier3')}
+Tier 4: Critical\tSistem mati (down), kebocoran data, atau fitur utama tidak bisa digunakan.\t${getVal('tier4')}
+
+Paket\tLayanan yang Didapat\tBiaya Bulanan
+Paket Aktif Klien\tSesuai kesepakatan retainer bulanan (Jika berlangganan)\t${getVal('paket')}
+`;
+            document.getElementById('outputCSV').value = templateCSV;
+
+            // Pastikan Cek Status Tanda Tangan
+            window.checkSignaturesStatus();
+        }
+
+        // ==========================================
+        // CLASS SISTEM TANDA TANGAN (Vanilla JS + Tailwind)
+        // ==========================================
+        class SignatureSystem {
+            constructor() {
+                this.canvas = null;
+                this.ctx = null;
+                this.isDrawing = false;
+                this.lastX = 0;
+                this.lastY = 0;
+                this.currentTarget = null;
+                this.modal = document.getElementById('signatureModal');
+                
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                // Event delegation untuk area tanda tangan
+                document.addEventListener('click', (e) => {
+                    const target = e.target.closest('[data-signature-id]');
+                    if (target) {
+                        this.handleSignatureAreaClick(target);
+                    }
+                });
+
+                // Modal events
+                document.getElementById('modalClearSignature').addEventListener('click', () => this.clearCanvas());
+                document.getElementById('saveSignature').addEventListener('click', () => this.saveSignature());
+                
+                // Close modal events
+                document.getElementById('closeModalBtn').addEventListener('click', () => this.hideModal());
+                document.getElementById('cancelSignatureBtn').addEventListener('click', () => this.hideModal());
+            }
+
+            handleSignatureAreaClick(element) {
+                const signatureId = element.dataset.signatureId;
+                const name = element.dataset.name;
+                
+                this.currentTarget = {
+                    id: signatureId,
+                    name: name,
+                    previewImg: document.getElementById(`signaturePreview-${signatureId}`),
+                    inputImg: document.getElementById(`base64ttd-${signatureId}`),
+                    placeholder: document.getElementById(`signaturePlaceholder-${signatureId}`)
+                };
+
+                document.getElementById('signatureName').value = name;
+                this.showModal();
+            }
+
+            showModal() {
+                this.modal.classList.remove('hidden');
+                this.modal.classList.add('flex');
+                setTimeout(() => this.initializeCanvas(), 50);
+            }
+
+            hideModal() {
+                this.modal.classList.add('hidden');
+                this.modal.classList.remove('flex');
+                this.cleanupCanvas();
+            }
+
+            initializeCanvas() {
+                const canvas = document.getElementById('modalSignatureCanvas');
+                if (!canvas) return;
+
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const scale = window.devicePixelRatio || 1;
+                
+                canvas.width = rect.width * scale;
+                canvas.height = 192 * scale; 
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = '192px';
+
+                this.ctx.scale(scale, scale);
+                this.ctx.strokeStyle = '#000';
+                this.ctx.lineJoin = 'round';
+                this.ctx.lineCap = 'round';
+                this.ctx.lineWidth = 3;
+
+                this.clearCanvas();
+                this.addCanvasListeners();
+            }
+
+            addCanvasListeners() {
+                if (!this.canvas) return;
+                
+                this.canvas.addEventListener('mousedown', this.startDrawing.bind(this));
+                this.canvas.addEventListener('mousemove', this.draw.bind(this));
+                this.canvas.addEventListener('mouseup', this.stopDrawing.bind(this));
+                this.canvas.addEventListener('mouseout', this.stopDrawing.bind(this));
+
+                this.canvas.addEventListener('touchstart', this.handleTouchStart.bind(this), {passive: false});
+                this.canvas.addEventListener('touchmove', this.handleTouchMove.bind(this), {passive: false});
+                this.canvas.addEventListener('touchend', this.stopDrawing.bind(this));
+                this.canvas.addEventListener('touchcancel', this.stopDrawing.bind(this));
+            }
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                const coords = this.getEventCoords(e);
+                this.lastX = coords.x;
+                this.lastY = coords.y;
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+                
+                const coords = this.getEventCoords(e);
+                
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.lastX, this.lastY);
+                this.ctx.lineTo(coords.x, coords.y);
+                this.ctx.stroke();
+                
+                this.lastX = coords.x;
+                this.lastY = coords.y;
+            }
+
+            stopDrawing() {
+                this.isDrawing = false;
+            }
+
+            handleTouchStart(e) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                this.startDrawing(touch);
+            }
+
+            handleTouchMove(e) {
+                e.preventDefault();
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    this.draw(touch);
+                }
+            }
+
+            getEventCoords(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                return {
+                    x: (e.clientX || e.pageX) - rect.left,
+                    y: (e.clientY || e.pageY) - rect.top
+                };
+            }
+
+            clearCanvas() {
+                if (this.ctx && this.canvas) {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+            }
+
+            saveSignature() {
+                if (!this.canvas || !this.currentTarget) return;
+
+                const signatureDataURL = this.canvas.toDataURL('image/png');
+                
+                // 1. Simpan TTD ke memori global
+                window.savedSignatures[this.currentTarget.id] = signatureDataURL;
+
+                // 2. Update Gambar UI
+                this.currentTarget.previewImg.src = signatureDataURL;
+                this.currentTarget.inputImg.value = signatureDataURL;
+                this.currentTarget.previewImg.style.display = 'block';
+                this.currentTarget.placeholder.style.display = 'none';
+
+                // 3. Sembunyikan Modal
+                this.hideModal();
+
+                // 4. JALANKAN CEK STATUS (Membuka Tombol Download Jika Keduanya Sudah Ada)
+                window.checkSignaturesStatus();
+            }
+
+            cleanupCanvas() {
+                if (this.canvas) {
+                    const newCanvas = this.canvas.cloneNode(true);
+                    this.canvas.parentNode.replaceChild(newCanvas, this.canvas);
+                    this.canvas = null;
+                }
+                this.isDrawing = false;
+                this.currentTarget = null;
+            }
+        }
+
+        // ==========================================
+        // DOWNLOAD PDF SYSTEM
+        // ==========================================
+        function downloadPDF() {
+            const element = document.getElementById('documentToPrint');
+            const namaKlien = document.getElementById('namaKlien').value || 'Klien';
+            
+            const opt = {
+                margin:       0,
+                filename:     `Surat_Kontrak_${namaKlien.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const btn = document.getElementById('btnDownloadPDF');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating PDF...';
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i> Tersimpan!';
+                btn.classList.replace('bg-red-600', 'bg-green-600');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    btn.classList.replace('bg-green-600', 'bg-red-600');
+                }, 2000);
+            });
+        }
+
+        // Copy Scripts
+        function copyKontrak() { copyRichText('outputKontrak', 'btnCopyKontrak', 'bg-gray-600', 'hover:bg-gray-700', 'Tersalin!'); }
+        function copyWelcome() { copyRichText('outputWelcome', 'btnCopyWelcome', 'bg-indigo-600', 'hover:bg-indigo-800', 'Tersalin!'); }
+        function copyCSV() {
+            const outputCSV = document.getElementById('outputCSV');
+            outputCSV.select();
+            try {
+                document.execCommand('copy');
+                btnFeedback('btnCopyCSV', 'bg-success', 'hover:bg-green-800', 'Data Tersalin!');
+            } catch (err) { alert('Gagal menyalin.'); }
+        }
+
+        function copyRichText(containerId, btnId, origClass, origHover, successText) {
+            const outputDiv = document.getElementById(containerId);
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(outputDiv);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                btnFeedback(btnId, origClass, origHover, successText);
+            } catch (err) { alert('Gagal menyalin.'); }
+            selection.removeAllRanges();
+        }
+
+        function btnFeedback(btnId, origClass, origHover, textStr) {
+            const btn = document.getElementById(btnId);
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-check mr-2"></i> ${textStr}`;
+            btn.classList.replace(origClass, 'bg-gray-700');
+            btn.classList.replace(origHover, 'hover:bg-gray-800');
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.replace('bg-gray-700', origClass);
+                btn.classList.replace('hover:bg-gray-800', origHover);
+            }, 2000);
+        }
+
+        // INIT
+        const inputs = document.querySelectorAll('#contractForm input, #contractForm textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', updateTemplates);
+        });
+
+        window.onload = () => {
+            updateTemplates();
+            new SignatureSystem(); 
+        };
+    </script>
+</body>
+</html>
